@@ -1,0 +1,13 @@
+# Optional ML / RAGAS dependencies for enhanced local embeddings,
+# cross-encoder reranking, and RAGAS LLM-as-judge evaluation.
+# Install with: pip install -r requirements-optional.txt
+
+# Lightweight ONNX HuggingFace embeddings (BAAI/bge-small-en-v1.5, etc.)
+fastembed>=0.4.0
+
+# PyTorch-based HuggingFace sentence-transformers & cross-encoder rerankers
+sentence-transformers>=3.0.0
+
+# RAGAS evaluation framework (optional LLM-based faithfulness/relevancy metrics)
+ragas>=0.2.0
+datasets>=2.18.0
