@@ -1,175 +1,171 @@
-# CodeTrace — AI-Powered Software Engineering Investigation Assistant
+# CodeTrace – AI-Powered Code Investigation Assistant
 
-CodeTrace helps developers understand, investigate, and debug unfamiliar codebases using **AST-based code parsing (Tree-sitter + Python AST)**, **Hybrid RAG (Qdrant + BM25 + RRF + Reranking)**, and **GraphRAG (Neo4j knowledge graph + SQLite fallback)**.
+CodeTrace is an AI-powered tool designed to help developers understand, explore, and debug unfamiliar codebases.
 
-## Features
+Instead of manually searching through multiple files to understand how a project works, developers can ask questions in natural language and receive context-aware answers backed by relevant code references.
 
-- **Repository Ingestion**: Safe ZIP archive upload (zip-slip/zip-bomb protected) and public GitHub repository URL ingestion with optional commits, pull requests, and issues context.
-- **AST-Based Parsing & Semantic Chunking**: Tree-sitter grammars for Python, JavaScript, TypeScript, TSX, Java, C/C++, Go, and Rust, enriched with Python's `ast` module. Preserves file paths, symbols, and line numbers while skipping `node_modules`, `.git`, `venv`, binaries, and `.env` secrets.
-- **Hybrid Code RAG Pipeline**: Qdrant vector search (embedded disk mode locally or server mode via Docker) fused with code-aware BM25 (`rank-bm25`) using Reciprocal Rank Fusion (RRF) and reranking (Cross-Encoder when installed, else deterministic structural reranker).
-- **GraphRAG Knowledge Graph**: Extracts `File`, `Module`, `Class`, `Function`, `Method`, and `Import` entities connected by `CONTAINS`, `IMPORTS`, `CALLS`, `INHERITS`, and `DEPENDS_ON` relationships. Powered by **Neo4j Cypher** when running, with a real multi-hop **SQLite graph fallback** for zero-dependency local runs.
-- **AI Code Investigation Assistant**: Adaptive query routing, prompt-injection-hardened code boundaries, structured responses (Summary, Relevant Files, Investigation, Possible Causes, Debugging Steps, Source References), expandable evidence panels, and persistent conversation history.
-- **Bug Investigation Mode**: Parses Python/JS/Java stack traces, pulls matching source code and graph traces, incorporates GitHub context, and presents evidence-backed hypotheses (never claiming unverified causes as confirmed bugs).
-- **Impact Analysis**: Multi-hop graph traversal computing direct callers, indirect dependents, imported modules, related classes, affected files, risk score, and an interactive subgraph.
-- **RAG Evaluation Dashboard**: Computes real **Precision@K**, **Recall@K**, **MRR**, and **Context Relevance** on repository-grounded queries with before/after reranking comparison charts.
+It combines code structure analysis, AI-powered search, and knowledge graphs to make software investigation faster and easier.
+
+## Key Features
+
+- **Repository Analysis:** Upload a ZIP file or connect a public GitHub repository to explore its codebase.
+- **Code Understanding:** Automatically analyzes code structure, functions, classes, and dependencies across multiple programming languages.
+- **AI Code Assistant:** Ask questions about a codebase and get answers with relevant files and source references.
+- **Bug Investigation:** Analyze stack traces and investigate potential causes of errors using related code.
+- **Impact Analysis:** Understand how changes to a function, class, or module may affect other parts of the project.
+- **Dependency Visualization:** Explore relationships between files, functions, classes, and modules through an interactive knowledge graph.
+- **RAG Evaluation Dashboard:** Evaluate search quality using metrics such as Precision@K, Recall@K, and MRR.
+
+## Tech Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Languages | Python, JavaScript, TypeScript |
+| Backend | FastAPI |
+| Frontend | React, TypeScript, Vite |
+| AI / LLM | Google Gemini API |
+| Code Parsing | Tree-sitter, Python AST |
+| RAG & Retrieval | Qdrant, BM25, RRF, Reranking |
+| Knowledge Graph | Neo4j, SQLite |
+| Visualization | React Flow, Monaco Editor |
+| Testing | Pytest |
+
+## How It Works
+
+1. **Repository Ingestion:** The user uploads a codebase or provides a GitHub repository URL.
+2. **Code Analysis:** The system parses source files and identifies functions, classes, imports, and dependencies.
+3. **Knowledge Processing:** Code is divided into meaningful chunks and indexed for semantic and keyword-based search.
+4. **Context Retrieval:** Relevant code is retrieved using a hybrid search approach and knowledge graph relationships.
+5. **AI Investigation:** The retrieved context is passed to the AI assistant to generate relevant explanations and debugging suggestions.
 
 ## Project Structure
 
 ```text
 codetrace/
-├── backend/
-│   ├── app/
-│   │   ├── main.py              # FastAPI app, CORS, rate limiting, error handling
-│   │   ├── api/routes.py        # All REST + SSE API endpoints
-│   │   ├── core/                # config, logging (secret-redacting), security
-│   │   ├── database/sqlite.py   # SQLite schema & connection manager
-│   │   ├── models/schemas.py    # Pydantic v2 request/response models
-│   │   ├── ingestion/           # file_filter, github_client, pipeline
-│   │   ├── parsing/             # models, ast_parser (Tree-sitter + Python AST)
-│   │   ├── chunking/            # ast_chunker
-│   │   ├── embeddings/          # FastEmbed / HuggingFace / Gemini / local fallback
-│   │   ├── retrieval/           # qdrant_store, bm25_index, reranker, hybrid
-│   │   ├── graphrag/            # builder, neo4j_store, sqlite_store, service
-│   │   ├── agents/              # llm_provider, orchestrator
-│   │   ├── investigation/       # stack_trace parser, bug investigator, impact analyzer
-│   │   └── evaluation/          # metrics, auto dataset, rerank comparison, RAGAS hook
-│   ├── tests/test_codetrace.py  # Unit & end-to-end integration tests
-│   ├── Dockerfile
-│   ├── pytest.ini
-│   ├── requirements.txt
-│   └── requirements-optional.txt
-├── frontend/
-│   ├── src/
-│   │   ├── components/          # Sidebar, CodeViewer (Monaco), GraphCanvas (React Flow), Common
-│   │   ├── pages/               # Dashboard, Repositories, Assistant, BugInvestigation,
-│   │   │                        # DependencyExplorer, ImpactAnalysis, Evaluation, Settings
-│   │   ├── services/api.ts      # Typed REST client with session isolation
-│   │   ├── types/index.ts       # Domain TypeScript interfaces
-│   │   ├── App.tsx
-│   │   └── index.css
-│   ├── Dockerfile
-│   ├── nginx.conf
-│   ├── package.json
-│   └── vite.config.ts
-├── docs/
-│   ├── architecture.md
-│   ├── api.md
-│   └── demo-workflow.md
-├── data/                        # Runtime DB & repos (gitignored)
-├── .env.example
-├── .gitignore
+├── backend/       # FastAPI backend and AI/RAG pipeline
+├── frontend/      # React and TypeScript application
+├── docs/          # Architecture, API and demo documentation
+├── .env.example   # Environment configuration template
 ├── docker-compose.yml
 └── README.md
 ```
 
-## Quick Start (Local Development)
+## Getting Started
 
-### 1. Configure Environment
+### Prerequisites
+
+- Python 3.10+
+- Node.js and npm
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/githsneha/codetrace.git
+cd codetrace
+```
+
+### 2. Configure Environment
+
+Copy the example environment file:
+
 ```bash
 cp .env.example .env
-# Optional: Add GEMINI_API_KEY and GITHUB_TOKEN inside .env
 ```
-### 2. Backend (FastAPI)
+
+On Windows Command Prompt, use:
+
+```cmd
+copy .env.example .env
+```
+
+Add your Gemini API key to `.env` if you want to use AI-generated responses.
+
+### 3. Start the Backend
 
 ```bash
 cd backend
 python -m venv .venv
 ```
 
-**Activate virtual environment:**
+Activate the environment:
 
-Windows PowerShell:
+**Windows PowerShell**
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-Windows CMD:
+**Windows CMD**
 ```cmd
 .venv\Scripts\activate.bat
 ```
 
-macOS/Linux:
+**macOS / Linux**
 ```bash
 source .venv/bin/activate
 ```
 
-**Install dependencies and start backend:**
+Install dependencies and start the server:
 
 ```bash
 pip install -r requirements.txt
-
-# Optional: install neural local embeddings / cross-encoder / RAGAS
-# pip install -r requirements-optional.txt
-
 uvicorn app.main:app --reload --port 8000
 ```
 
-API docs: `http://localhost:8000/docs`
+Backend API: http://localhost:8000
 
-### 3. Frontend (React + TypeScript + Vite)
+API Documentation: http://localhost:8000/docs
+
+### 4. Start the Frontend
+
+Open a new terminal:
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-UI: `http://localhost:5173`
 
-## Quick Start (Docker Compose with Neo4j + Qdrant)
+Frontend: http://localhost:5173
+
+### Optional: Docker Setup
+
+You can also start the application using Docker Compose:
 
 ```bash
-cp .env.example .env
-# Add GEMINI_API_KEY to .env for LLM synthesis
 docker compose up --build
 ```
-- Frontend UI: `http://localhost:3000`
-- Backend API: `http://localhost:8000/docs`
-- Neo4j Browser: `http://localhost:7474` (`neo4j` / `codetrace_password`)
-- Qdrant Dashboard: `http://localhost:6333/dashboard`
-
-## Environment Variables
-
-See `.env.example` for the full list:
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `LLM_PROVIDER` | `gemini` | `gemini`, `openai_compatible`, or `none` |
-| `GEMINI_API_KEY` | *(empty)* | Google Gemini API key (required for AI synthesis) |
-| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini model name |
-| `OPENAI_API_KEY` | *(empty)* | Key for OpenAI-compatible endpoints |
-| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible base URL |
-| `EMBEDDING_PROVIDER` | `auto` | `auto`, `fastembed`, `huggingface`, or `gemini` |
-| `QDRANT_URL` | *(empty)* | Empty = embedded local disk; set URL for Qdrant server |
-| `NEO4J_URI` | `bolt://localhost:7687` | Neo4j Bolt URI |
-| `NEO4J_USER` / `NEO4J_PASSWORD` | `neo4j` / `codetrace_password` | Neo4j credentials |
-| `GITHUB_TOKEN` | *(empty)* | Optional token for higher GitHub API rate limits |
-| `MAX_UPLOAD_SIZE_MB` | `50` | Max ZIP upload size |
-| `ENABLE_SESSION_ISOLATION` | `true` | Scopes data by `X-Session-Id` header |
 
 ## Running Tests
 
+From the backend directory:
+
 ```bash
-cd backend
 python -m pytest -v
 ```
 
-Frontend build check:
+To check the frontend build:
 
 ```bash
 cd frontend
 npm run build
 ```
 
-## Security Notes
+## Security
 
-- Uploaded source code is **never executed**.
-- ZIP extraction defends against path traversal (zip-slip), symlinks, and zip-bombs.
-- `.env`, private keys, credentials files, and binary assets are excluded during ingestion.
-- Detected secrets are automatically redacted from logs and LLM prompts.
-- Repository code passed to LLMs is delimited inside `<untrusted_repo_code>` blocks with prompt-injection pattern neutralization.
-- Session isolation scopes all queries, vectors, and graph nodes via `X-Session-Id`.
+- Uploaded source code is analyzed, not executed.
+- ZIP uploads include protection against unsafe archive extraction.
+- Sensitive files and credentials are excluded from code ingestion.
+- Session isolation helps keep repository data separate between sessions.
 
 ## Documentation
 
 - [Architecture Overview](docs/architecture.md)
 - [API Reference](docs/api.md)
 - [Demo Workflow](docs/demo-workflow.md)
+
+## Author
+
+**Sneha Nalawade**
+
+[GitHub](https://github.com/githsneha)
