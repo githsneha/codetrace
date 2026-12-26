@@ -20,13 +20,13 @@ It combines code structure analysis, AI-powered search, and knowledge graphs to 
 
 | Category | Technologies |
 |---|---|
-| Programming Languages | Python, JavaScript, TypeScript |
+| Programming Languages | Python, TypeScript |
 | Backend | FastAPI |
 | Frontend | React, TypeScript, Vite |
-| AI / LLM | Google Gemini API |
+| AI / LLM | Google Gemini API (OpenAI-compatible optional) |
 | Code Parsing | Tree-sitter, Python AST |
 | RAG & Retrieval | Qdrant, BM25, RRF, Reranking |
-| Knowledge Graph | Neo4j, SQLite |
+| Knowledge Graph | Neo4j (optional), SQLite (fallback) |
 | Visualization | React Flow, Monaco Editor |
 | Testing | Pytest |
 
@@ -109,7 +109,7 @@ Install dependencies and start the server:
 
 ```bash
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+python -m uvicorn app.main:app --reload --port 8000
 ```
 
 Backend API: http://localhost:8000
@@ -134,13 +134,18 @@ You can also start the application using Docker Compose:
 
 ```bash
 docker compose up --build
+Frontend: http://localhost:3000
+Backend API docs: http://localhost:8000/docs
+Neo4j Browser: http://localhost:7474
+Qdrant Dashboard: http://localhost:6333/dashboard
 ```
 
 ## Running Tests
 
-From the backend directory:
+From the backend directory (with the virtual environment activated):
 
 ```bash
+
 python -m pytest -v
 ```
 
