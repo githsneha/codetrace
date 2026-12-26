@@ -69,22 +69,41 @@ codetrace/
 cp .env.example .env
 # Optional: Add GEMINI_API_KEY and GITHUB_TOKEN inside .env
 ```
-
 ### 2. Backend (FastAPI)
+
 ```bash
 cd backend
 python -m venv .venv
-# Windows PowerShell:
-.\.venv\Scripts\Activate.ps1
-# macOS/Linux:
-# source .venv/bin/activate
+```
 
+**Activate virtual environment:**
+
+Windows PowerShell:
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Windows CMD:
+```cmd
+.venv\Scripts\activate.bat
+```
+
+macOS/Linux:
+```bash
+source .venv/bin/activate
+```
+
+**Install dependencies and start backend:**
+
+```bash
 pip install -r requirements.txt
+
 # Optional: install neural local embeddings / cross-encoder / RAGAS
 # pip install -r requirements-optional.txt
 
 uvicorn app.main:app --reload --port 8000
 ```
+
 API docs: `http://localhost:8000/docs`
 
 ### 3. Frontend (React + TypeScript + Vite)
@@ -130,9 +149,11 @@ See `.env.example` for the full list:
 
 ```bash
 cd backend
-.\.venv\Scripts\pytest.exe -v
+python -m pytest -v
 ```
+
 Frontend build check:
+
 ```bash
 cd frontend
 npm run build
